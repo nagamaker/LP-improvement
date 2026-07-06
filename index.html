@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LP改善提案書｜CV率を上げるための診断と改善アプローチ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink:    #0F1117;
+  --ink2:   #1A1D2E;
+  --ink3:   #252836;
+  --red:    #E8392A;
+  --red2:   #FF5A4A;
+  --red-pale:#FFF0EE;
+  --green:  #00B884;
+  --green2: #00D49A;
+  --green-pale:#E6FBF5;
+  --amber:  #F59E0B;
+  --amber-pale:#FFFBEB;
+  --white:  #FFFFFF;
+  --off:    #F8F9FA;
+  --off2:   #F2F4F7;
+  --border: #E5E8ED;
+  --text:   #0F1117;
+  --mid:    #4A5568;
+  --muted:  #9AA5B4;
+  --mono:   'Space Mono', monospace;
+  --sans:   'Noto Sans JP', sans-serif;
+  --ph:     clamp(20px,5vw,72px);
+}
+html { scroll-behavior: smooth; }
+body { font-family: var(--sans); background: var(--white); color: var(--text); -webkit-font-smoothing: antialiased; }
+
+/* ===== TOP BAR ===== */
+.topbar {
+  background: var(--ink); padding: 12px var(--ph);
+  display: flex; justify-content: space-between; align-items: center;
+  border-bottom: 2px solid var(--red);
+  position: sticky; top: 0; z-index: 100;
+}
+.topbar-left { display: flex; align-items: center; gap: 16px; }
+.topbar-tag { font-family: var(--mono); font-size: 10px; color: var(--red2); letter-spacing: 0.12em; }
+.topbar-title { font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.7); }
+.topbar-right { display: flex; gap: 24px; }
+.topbar-meta { display: flex; flex-direction: column; gap: 1px; text-align: right; }
+.topbar-meta-label { font-family: var(--mono); font-size: 8px; color: rgba(255,255,255,0.3); letter-spacing: 0.12em; text-transform: uppercase; }
+.topbar-meta-val { font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.75); }
+
+/* ===== DIAGNOSIS HERO ===== */
+.diag-hero {
+  background: var(--ink); padding: clamp(64px,8vw,104px) var(--ph);
+  position: relative; overflow: hidden;
+}
+.diag-hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 80% 50%, rgba(232,57,42,0.08) 0%, transparent 55%);
+}
+.diag-hero-inner { max-width: 960px; margin: 0 auto; position: relative; z-index: 1; }
+
+.diag-hero-eyebrow {
+  font-family: var(--mono); font-size: 10px; color: var(--red2);
+  letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 24px;
+  display: flex; align-items: center; gap: 10px;
+}
+.diag-hero-eyebrow::before { content: '//'; color: rgba(232,57,42,0.4); }
+
+.diag-hero-title {
+  font-size: clamp(36px,6vw,72px); font-weight: 900;
+  color: var(--white); line-height: 1.0; margin-bottom: 20px;
+  letter-spacing: -0.03em;
+}
+.diag-hero-title em { color: var(--red2); font-style: normal; display: block; }
+
+.diag-hero-sub { font-size: 15px; color: rgba(255,255,255,0.45); line-height: 1.9; font-weight: 300; max-width: 580px; margin-bottom: 48px; }
+
+/* CV率メーター */
+.cv-meter { display: flex; align-items: center; gap: 20px; padding: 24px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); max-width: 520px; margin-bottom: 48px; }
+.cv-meter-left { flex-shrink: 0; }
+.cv-meter-label { font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+.cv-before { font-size: 42px; font-weight: 900; color: var(--red2); line-height: 1; }
+.cv-before small { font-size: 16px; color: rgba(255,255,255,0.3); font-weight: 300; }
+.cv-arrow { font-size: 28px; color: rgba(255,255,255,0.15); }
+.cv-after { font-size: 42px; font-weight: 900; color: var(--green2); line-height: 1; }
+.cv-after small { font-size: 16px; color: rgba(255,255,255,0.3); font-weight: 300; }
+.cv-note { font-size: 12px; color: rgba(255,255,255,0.3); font-weight: 300; line-height: 1.7; }
+
+/* ===== SECTION COMMON ===== */
+.section { padding: clamp(56px,7vw,96px) var(--ph); }
+.inner { max-width: 960px; margin: 0 auto; }
+.bg-off { background: var(--off); }
+.bg-ink { background: var(--ink2); }
+
+.s-eyebrow { font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.s-eyebrow-red { color: var(--red2); }
+.s-eyebrow-green { color: var(--green2); }
+.s-eyebrow-white { color: rgba(255,255,255,0.4); }
+.s-eyebrow::before { content: '//'; opacity: 0.4; }
+
+.s-title { font-size: clamp(22px,3vw,36px); font-weight: 900; color: var(--text); line-height: 1.2; margin-bottom: 14px; letter-spacing: -0.01em; }
+.s-title.on-dark { color: var(--white); }
+.s-title strong { color: var(--red); }
+.s-title em { color: var(--green); font-style: normal; }
+
+.s-lead { font-size: 15px; color: var(--mid); line-height: 1.9; max-width: 640px; margin-bottom: 48px; font-weight: 300; }
+.s-lead.on-dark { color: rgba(255,255,255,0.45); }
+
+/* ===== DIAGNOSIS: 5つの問題 ===== */
+.diag-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.diag-card { background: var(--white); border: 1px solid var(--border); border-radius: 4px; padding: 24px 20px; position: relative; }
+.diag-card-header { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 10px; }
+.diag-card-icon { width: 36px; height: 36px; border-radius: 8px; background: var(--red-pale); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.diag-card-num { font-family: var(--mono); font-size: 9px; color: var(--red2); letter-spacing: 0.12em; margin-bottom: 3px; }
+.diag-card-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.35; }
+.diag-card-desc { font-size: 13px; color: var(--mid); line-height: 1.8; font-weight: 300; }
+/* 重大度バー */
+.diag-card-severity { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+.diag-severity-label { font-family: var(--mono); font-size: 8px; color: var(--muted); letter-spacing: 0.1em; flex-shrink: 0; }
+.diag-severity-bar { flex: 1; height: 4px; background: var(--off2); border-radius: 2px; overflow: hidden; }
+.diag-severity-fill { height: 100%; border-radius: 2px; }
+.sev-high { background: var(--red); }
+.sev-mid { background: var(--amber); }
+.diag-severity-tag { font-family: var(--mono); font-size: 8px; font-weight: 700; padding: 2px 8px; border-radius: 2px; flex-shrink: 0; }
+.sev-high-tag { background: var(--red-pale); color: var(--red); }
+.sev-mid-tag { background: var(--amber-pale); color: var(--amber); }
+
+/* 5枚目：フル幅 */
+.diag-card-full { background: var(--ink); border: 1px solid rgba(255,255,255,0.08); border-radius: 4px; padding: 24px 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; }
+.diag-full-left { }
+.diag-full-num { font-family: var(--mono); font-size: 9px; color: var(--red2); letter-spacing: 0.12em; margin-bottom: 6px; }
+.diag-full-title { font-size: 16px; font-weight: 700; color: var(--white); margin-bottom: 8px; }
+.diag-full-desc { font-size: 13px; color: rgba(255,255,255,0.45); line-height: 1.8; font-weight: 300; }
+.diag-full-right { }
+/* ファネル図 */
+.funnel { display: flex; flex-direction: column; gap: 3px; }
+.funnel-step { display: flex; align-items: center; gap: 10px; }
+.funnel-bar-wrap { flex: 1; height: 28px; position: relative; }
+.funnel-bar { height: 100%; border-radius: 2px; display: flex; align-items: center; padding-left: 10px; }
+.funnel-bar-label { font-size: 11px; font-weight: 700; color: var(--white); white-space: nowrap; }
+.funnel-pct { font-family: var(--mono); font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.45); min-width: 36px; text-align: right; }
+.f1 { background: rgba(232,57,42,0.7); width: 100%; }
+.f2 { background: rgba(232,57,42,0.5); width: 72%; }
+.f3 { background: rgba(232,57,42,0.35); width: 44%; }
+.f4 { background: rgba(232,57,42,0.2); width: 20%; }
+.f5 { background: rgba(0,212,154,0.5); width: 8%; }
+
+/* ===== BEFORE/AFTER ===== */
+.ba-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0; align-items: stretch; margin-bottom: 20px; }
+.ba-col { }
+.ba-header { padding: 12px 20px; font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.ba-header-before { background: var(--red-pale); color: var(--red); border-radius: 4px 4px 0 0; }
+.ba-header-after  { background: var(--green-pale); color: var(--green); border-radius: 4px 4px 0 0; }
+.ba-body { border: 1px solid var(--border); border-top: none; border-radius: 0 0 4px 4px; overflow: hidden; }
+.ba-row { display: grid; }
+.ba-row-before { grid-template-columns: 1fr; }
+.ba-row-after  { grid-template-columns: 1fr; }
+
+/* 模式図セル */
+.ba-cell { padding: 18px 20px; border-bottom: 1px solid var(--border); position: relative; }
+.ba-cell:last-child { border-bottom: none; }
+.ba-cell-label { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: 0.08em; margin-bottom: 6px; text-transform: uppercase; }
+.ba-cell-content { font-size: 13px; color: var(--text); line-height: 1.75; font-weight: 400; }
+.ba-cell-content.bad  { color: var(--red); }
+.ba-cell-content.good { color: var(--green); }
+.ba-cell-sub { font-size: 12px; color: var(--mid); line-height: 1.7; margin-top: 4px; font-weight: 300; }
+/* bad/good インジケーター */
+.ba-cell::before { content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 3px; border-radius: 0; }
+.ba-cell.is-bad::before  { background: var(--red); }
+.ba-cell.is-good::before { background: var(--green); }
+
+/* 中央矢印 */
+.ba-arrow-col { display: flex; align-items: center; justify-content: center; padding: 0 16px; }
+.ba-arrow { font-size: 24px; color: var(--border); }
+
+/* ===== IMPROVEMENT FLOW ===== */
+.imp-steps { display: grid; grid-template-columns: repeat(4,1fr); gap: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 20px; }
+.imp-step { padding: 28px 20px; border-right: 1px solid var(--border); position: relative; }
+.imp-step:last-child { border-right: none; }
+.imp-step-phase { font-family: var(--mono); font-size: 8px; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px; }
+.imp-step-num { font-size: 36px; font-weight: 900; line-height: 1; margin-bottom: 10px; }
+.imp-step-num-1 { color: var(--red); }
+.imp-step-num-2 { color: var(--amber); }
+.imp-step-num-3 { color: var(--green); }
+.imp-step-num-4 { color: var(--ink); }
+.imp-step-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 6px; line-height: 1.35; }
+.imp-step-desc { font-size: 12px; color: var(--mid); line-height: 1.75; font-weight: 300; }
+.imp-step-connector { position: absolute; right: -10px; top: 50%; transform: translateY(-50%); font-size: 16px; color: var(--border); z-index: 1; background: var(--white); padding: 2px 0; }
+
+/* ===== TRACK RECORD ===== */
+.track-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 20px; }
+.track-card { background: var(--ink3); border-radius: 6px; padding: 24px 20px; border: 1px solid rgba(255,255,255,0.07); }
+.track-card-before { font-family: var(--mono); font-size: 9px; color: var(--red2); letter-spacing: 0.1em; margin-bottom: 6px; }
+.track-card-title { font-size: 14px; font-weight: 700; color: var(--white); margin-bottom: 14px; line-height: 1.4; }
+.track-card-metrics { display: flex; flex-direction: column; gap: 8px; }
+.track-metric { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.track-metric:last-child { border-bottom: none; }
+.track-metric-label { font-size: 11px; color: rgba(255,255,255,0.4); font-weight: 300; }
+.track-metric-vals { display: flex; align-items: center; gap: 8px; }
+.track-metric-before { font-size: 13px; color: var(--red2); font-weight: 700; }
+.track-metric-after  { font-size: 13px; color: var(--green2); font-weight: 700; }
+.track-metric-arrow { font-size: 10px; color: rgba(255,255,255,0.2); }
+
+/* ===== COMMITMENT ===== */
+.commit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); margin-bottom: 20px; }
+.commit-card { background: var(--white); padding: 28px 24px; }
+.commit-card-num { font-family: var(--mono); font-size: 9px; color: var(--green); letter-spacing: 0.12em; margin-bottom: 8px; }
+.commit-card h3 { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.commit-card p { font-size: 13px; color: var(--mid); line-height: 1.8; font-weight: 300; }
+
+/* AI宣言 */
+.ai-statement { background: var(--amber-pale); border: 1px solid rgba(245,158,11,0.25); border-left: 4px solid var(--amber); padding: 20px 24px; border-radius: 0 4px 4px 0; margin-bottom: 16px; }
+.ai-statement-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+.ai-statement-title::before { content: '!'; width: 18px; height: 18px; background: var(--amber); color: var(--white); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; flex-shrink: 0; }
+.ai-statement p { font-size: 13px; color: var(--mid); line-height: 1.8; font-weight: 300; }
+
+/* ===== CLOSING ===== */
+.closing { background: var(--ink); padding: clamp(56px,7vw,96px) var(--ph); }
+.closing-inner { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+.closing-left-title { font-size: clamp(22px,3.5vw,38px); font-weight: 900; color: var(--white); line-height: 1.2; margin-bottom: 12px; letter-spacing: -0.01em; }
+.closing-left-title em { color: var(--green2); font-style: normal; }
+.closing-left-sub { font-size: 14px; color: rgba(255,255,255,0.4); margin-bottom: 24px; line-height: 1.9; font-weight: 300; }
+.closing-list { display: flex; flex-direction: column; gap: 8px; }
+.closing-item { display: flex; gap: 10px; font-size: 13px; color: rgba(255,255,255,0.65); font-weight: 300; }
+.closing-item::before { content: '✓'; color: var(--green2); font-weight: 700; flex-shrink: 0; }
+
+.closing-box { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); padding: 28px; border-radius: 4px; }
+.closing-box::before { content: ''; display: block; height: 2px; background: linear-gradient(90deg, var(--green2), var(--red2)); margin-bottom: 20px; }
+.closing-budget-label { font-family: var(--mono); font-size: 9px; color: rgba(255,255,255,0.3); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 8px; }
+.closing-budget { font-size: 38px; font-weight: 900; color: var(--white); line-height: 1; margin-bottom: 4px; }
+.closing-budget em { color: var(--green2); font-style: normal; }
+.closing-budget small { font-size: 14px; color: rgba(255,255,255,0.3); font-weight: 300; }
+.closing-note { font-family: var(--mono); font-size: 10px; color: rgba(255,255,255,0.2); margin-bottom: 20px; }
+.closing-details { display: flex; flex-direction: column; gap: 9px; border-top: 1px solid rgba(255,255,255,0.07); padding-top: 16px; }
+.closing-detail { display: flex; justify-content: space-between; }
+.closing-detail-label { font-family: var(--mono); font-size: 9px; color: rgba(255,255,255,0.3); letter-spacing: 0.1em; text-transform: uppercase; }
+.closing-detail-val { font-size: 12px; color: rgba(255,255,255,0.7); font-weight: 700; }
+
+/* ===== FOOTER ===== */
+.foot { background: #080A10; padding: 18px var(--ph); display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.05); }
+.foot-brand { font-family: var(--mono); font-size: 12px; color: rgba(255,255,255,0.3); }
+.foot-brand em { color: var(--green2); font-style: normal; }
+.foot-copy { font-family: var(--mono); font-size: 10px; color: rgba(255,255,255,0.15); }
+
+@media (max-width:680px) {
+  .diag-grid { grid-template-columns: 1fr; }
+  .diag-card-full { grid-template-columns: 1fr; }
+  .ba-grid { grid-template-columns: 1fr; }
+  .ba-arrow-col { display: none; }
+  .imp-steps { grid-template-columns: 1fr 1fr; }
+  .track-grid { grid-template-columns: 1fr; }
+  .commit-grid { grid-template-columns: 1fr; }
+  .closing-inner { grid-template-columns: 1fr; }
+  .topbar-right { display: none; }
+  .cv-meter { flex-direction: column; gap: 10px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-tag">// LP_IMPROVEMENT_PROPOSAL</div>
+    <div class="topbar-title">Kairos ／ 長濱 愛 — CV率改善診断レポート</div>
+  </div>
+  <div class="topbar-right">
+    <div class="topbar-meta"><div class="topbar-meta-label">Budget</div><div class="topbar-meta-val">¥50,000〜100,000</div></div>
+    <div class="topbar-meta"><div class="topbar-meta-label">Delivery</div><div class="topbar-meta-val">2〜4週間</div></div>
+    <div class="topbar-meta"><div class="topbar-meta-label">Proposed by</div><div class="topbar-meta-val">Kairos / 長濱 愛</div></div>
+  </div>
+</div>
+
+<!-- DIAGNOSIS HERO -->
+<div class="diag-hero">
+  <div class="diag-hero-inner">
+    <div class="diag-hero-eyebrow">LP Improvement Proposal — Kairos</div>
+    <h1 class="diag-hero-title">
+      CV率が上がらないLPには<br>
+      <em>共通の「穴」がある。</em>
+    </h1>
+    <p class="diag-hero-sub">
+      デザインを綺麗にしても、CVは上がりません。<br>
+      問題はたいていヒーローコピー・導線設計・信頼設計の3箇所に集中しています。<br>
+      私はその「穴」を診断し、優先度順に埋めていきます。
+    </p>
+    <div class="cv-meter">
+      <div class="cv-meter-left">
+        <div class="cv-meter-label">CV Rate / Before</div>
+        <div class="cv-before">0.8<small>%</small></div>
+      </div>
+      <div class="cv-arrow">→</div>
+      <div>
+        <div class="cv-meter-label">CV Rate / After</div>
+        <div class="cv-after">2.4<small>%</small></div>
+      </div>
+      <div class="cv-note">
+        ※ 弊チームの改善実績の一例です。<br>
+        現在のLPを拝見した上で具体的な目標値をご提案します。
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DIAGNOSIS: 5つの問題 -->
+<section class="section">
+  <div class="inner">
+    <div class="s-eyebrow s-eyebrow-red">// CV率が低いLPの共通症状</div>
+    <h2 class="s-title"><strong>5つの「穴」</strong>を診断する</h2>
+    <p class="s-lead">LP改善の依頼を受けるとき、ほぼ必ずこの5つのどれかに問題があります。現在のLPを拝見した上で、どこに問題があるかを具体的に特定します。</p>
+
+    <div class="diag-grid">
+      <div class="diag-card">
+        <div class="diag-card-header">
+          <div class="diag-card-icon">📣</div>
+          <div>
+            <div class="diag-card-num">// SYMPTOM_01</div>
+            <div class="diag-card-title">ヒーローで「何のサービスか」が3秒で伝わらない</div>
+          </div>
+        </div>
+        <div class="diag-card-desc">訪問者の70%はファーストビューで離脱します。「誰のために・何ができるか・なぜ今すべきか」をヒーローで完結させていないLPは、どれだけ下に良いコンテンツがあっても読まれません。</div>
+        <div class="diag-card-severity">
+          <div class="diag-severity-label">SEVERITY</div>
+          <div class="diag-severity-bar"><div class="diag-severity-fill sev-high" style="width:95%"></div></div>
+          <div class="diag-severity-tag sev-high-tag">CRITICAL</div>
+        </div>
+      </div>
+
+      <div class="diag-card">
+        <div class="diag-card-header">
+          <div class="diag-card-icon">🎯</div>
+          <div>
+            <div class="diag-card-num">// SYMPTOM_02</div>
+            <div class="diag-card-title">CTAが「何をすればいいか」わかりにくい</div>
+          </div>
+        </div>
+        <div class="diag-card-desc">「お問い合わせはこちら」「詳しくはこちら」では人は動きません。CTAは「30秒で〇〇できる」「今すぐ無料で試す」のように、具体的な行動と得られる価値をセットで伝える必要があります。</div>
+        <div class="diag-card-severity">
+          <div class="diag-severity-label">SEVERITY</div>
+          <div class="diag-severity-bar"><div class="diag-severity-fill sev-high" style="width:88%"></div></div>
+          <div class="diag-severity-tag sev-high-tag">HIGH</div>
+        </div>
+      </div>
+
+      <div class="diag-card">
+        <div class="diag-card-header">
+          <div class="diag-card-icon">🤝</div>
+          <div>
+            <div class="diag-card-num">// SYMPTOM_03</div>
+            <div class="diag-card-title">「信頼できる相手か」を証明していない</div>
+          </div>
+        </div>
+        <div class="diag-card-desc">初めて訪問した人は「本当に大丈夫か？」という不安を持っています。実績数値・お客様の声・代表者の顔・受賞歴などの「信頼証拠」がないLPはCVに繋がりにくいです。</div>
+        <div class="diag-card-severity">
+          <div class="diag-severity-label">SEVERITY</div>
+          <div class="diag-severity-bar"><div class="diag-severity-fill sev-high" style="width:80%"></div></div>
+          <div class="diag-severity-tag sev-high-tag">HIGH</div>
+        </div>
+      </div>
+
+      <div class="diag-card">
+        <div class="diag-card-header">
+          <div class="diag-card-icon">🗺</div>
+          <div>
+            <div class="diag-card-num">// SYMPTOM_04</div>
+            <div class="diag-card-title">構成の順番がターゲットの心理と噛み合っていない</div>
+          </div>
+        </div>
+        <div class="diag-card-desc">「知らない→興味→信頼→行動」という心理の順序に沿って情報を配置しないと、訪問者は途中で思考が止まります。よくある失敗は「機能説明が先・ベネフィットが後」の順番ミスです。</div>
+        <div class="diag-card-severity">
+          <div class="diag-severity-label">SEVERITY</div>
+          <div class="diag-severity-bar"><div class="diag-severity-fill sev-mid" style="width:70%"></div></div>
+          <div class="diag-severity-tag sev-mid-tag">MEDIUM</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5つ目：フル幅カード -->
+    <div class="diag-card-full">
+      <div class="diag-full-left">
+        <div class="diag-full-num">// SYMPTOM_05 — 最も見落とされやすい問題</div>
+        <div class="diag-full-title">フォームの「摩擦」が多すぎる</div>
+        <div class="diag-full-desc">CTAまで読んで「申し込もう」と思った人が、フォームの項目数・入力の手間・エラーメッセージで離脱しています。ここでの離脱は「CVしたい意志があった人」を逃しているため、機会損失が最も大きい箇所です。</div>
+      </div>
+      <div class="diag-full-right">
+        <div class="funnel">
+          <div class="funnel-step">
+            <div class="funnel-bar-wrap"><div class="funnel-bar f1"><div class="funnel-bar-label">LP訪問</div></div></div>
+            <div class="funnel-pct">100%</div>
+          </div>
+          <div class="funnel-step">
+            <div class="funnel-bar-wrap"><div class="funnel-bar f2"><div class="funnel-bar-label">スクロール</div></div></div>
+            <div class="funnel-pct">72%</div>
+          </div>
+          <div class="funnel-step">
+            <div class="funnel-bar-wrap"><div class="funnel-bar f3"><div class="funnel-bar-label">CTA到達</div></div></div>
+            <div class="funnel-pct">44%</div>
+          </div>
+          <div class="funnel-step">
+            <div class="funnel-bar-wrap"><div class="funnel-bar f4"><div class="funnel-bar-label">フォーム入力開始</div></div></div>
+            <div class="funnel-pct">20%</div>
+          </div>
+          <div class="funnel-step">
+            <div class="funnel-bar-wrap"><div class="funnel-bar f5"><div class="funnel-bar-label">CV完了</div></div></div>
+            <div class="funnel-pct" style="color:var(--green2);">8%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BEFORE/AFTER -->
+<section class="section bg-off">
+  <div class="inner">
+    <div class="s-eyebrow s-eyebrow-green">// 改善の実際</div>
+    <h2 class="s-title">こう変える。<em>ビフォーアフター</em></h2>
+    <p class="s-lead">一般的なLPでよく見る問題点と、その具体的な改善例です。現在のLPを拝見した上で、同様の観点で診断します。</p>
+
+    <div class="ba-grid">
+      <!-- Before -->
+      <div class="ba-col">
+        <div class="ba-header ba-header-before">Before — よくある問題パターン</div>
+        <div class="ba-body">
+          <div class="ba-cell is-bad">
+            <div class="ba-cell-label">ヒーローコピー</div>
+            <div class="ba-cell-content bad">「最高品質のサービスをご提供します」</div>
+            <div class="ba-cell-sub">誰のため・何ができるか・なぜ今なのかが伝わらない。抽象的な表現は読み飛ばされる。</div>
+          </div>
+          <div class="ba-cell is-bad">
+            <div class="ba-cell-label">構成の順番</div>
+            <div class="ba-cell-content bad">機能説明 → 料金 → お客様の声 → CTA</div>
+            <div class="ba-cell-sub">「なぜ必要か」より先に「何ができるか」を見せてしまい、読み手の感情が動かない。</div>
+          </div>
+          <div class="ba-cell is-bad">
+            <div class="ba-cell-label">CTAボタン</div>
+            <div class="ba-cell-content bad">「お問い合わせはこちら」</div>
+            <div class="ba-cell-sub">行動のハードルが不明瞭。何が起きるか・どのくらい手間かがわからず、クリックをためらわせる。</div>
+          </div>
+          <div class="ba-cell is-bad">
+            <div class="ba-cell-label">信頼設計</div>
+            <div class="ba-cell-content bad">実績・顔・声がない or 目立たない</div>
+            <div class="ba-cell-sub">「本当に大丈夫か？」という疑念が解消されないまま申し込みを求めている。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Arrow -->
+      <div class="ba-arrow-col">
+        <div class="ba-arrow">→</div>
+      </div>
+
+      <!-- After -->
+      <div class="ba-col">
+        <div class="ba-header ba-header-after">After — 改善後の状態</div>
+        <div class="ba-body">
+          <div class="ba-cell is-good">
+            <div class="ba-cell-label">ヒーローコピー</div>
+            <div class="ba-cell-content good">「〇〇に悩む△△が、□□で解決できる」</div>
+            <div class="ba-cell-sub">ターゲット・課題・解決策を3秒で伝える。「自分のことだ」と感じさせる具体性。</div>
+          </div>
+          <div class="ba-cell is-good">
+            <div class="ba-cell-label">構成の順番</div>
+            <div class="ba-cell-content good">ペイン共感 → ベネフィット → 信頼証拠 → CTA</div>
+            <div class="ba-cell-sub">心理の流れに沿った順番で、読むほど「これが必要だ」という確信が高まる構成。</div>
+          </div>
+          <div class="ba-cell is-good">
+            <div class="ba-cell-label">CTAボタン</div>
+            <div class="ba-cell-content good">「30秒で無料登録 — クレカ不要」</div>
+            <div class="ba-cell-sub">所要時間・コスト・リスクを先に伝えてハードルを下げる。行動への迷いをゼロにする。</div>
+          </div>
+          <div class="ba-cell is-good">
+            <div class="ba-cell-label">信頼設計</div>
+            <div class="ba-cell-content good">数値実績 + 顔写真付き口コミ + メディア掲載</div>
+            <div class="ba-cell-sub">「他の人も使っている」「実績がある」という安心感を複数の角度から積み上げる。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPROVEMENT FLOW -->
+<section class="section">
+  <div class="inner">
+    <div class="s-eyebrow s-eyebrow-green">// 改善の進め方</div>
+    <h2 class="s-title">4ステップで<em>CV率を上げる</em></h2>
+    <p class="s-lead">現在のLPを拝見してから動きます。「なんとなく綺麗にする」ではなく、問題の優先度を決めてから手をつけます。</p>
+
+    <div class="imp-steps">
+      <div class="imp-step">
+        <div class="imp-step-phase">STEP 01 / Week 1</div>
+        <div class="imp-step-num imp-step-num-1">診</div>
+        <div class="imp-step-title">現状LP診断レポートの提出</div>
+        <div class="imp-step-desc">現在のLPのCV率・ヒートマップ・離脱ポイントを分析。「どこを直せば最も効果が出るか」を優先度付きで提出します。</div>
+        <div class="imp-step-connector">›</div>
+      </div>
+      <div class="imp-step">
+        <div class="imp-step-phase">STEP 02 / Week 1〜2</div>
+        <div class="imp-step-num imp-step-num-2">設</div>
+        <div class="imp-step-title">改善構成・コピーの設計</div>
+        <div class="imp-step-desc">ターゲット心理に沿った構成案・ヒーローコピー・CTA文言を提案。Figmaでワイヤーを作成しご確認いただきます。</div>
+        <div class="imp-step-connector">›</div>
+      </div>
+      <div class="imp-step">
+        <div class="imp-step-phase">STEP 03 / Week 2〜3</div>
+        <div class="imp-step-num imp-step-num-3">実</div>
+        <div class="imp-step-title">デザイン改善・実装</div>
+        <div class="imp-step-desc">確定した構成・コピーをベースにデザインを刷新。レスポンシブ対応・コーディングまで対応します。</div>
+        <div class="imp-step-connector">›</div>
+      </div>
+      <div class="imp-step">
+        <div class="imp-step-phase">STEP 04 / Week 3〜4</div>
+        <div class="imp-step-num imp-step-num-4">測</div>
+        <div class="imp-step-title">効果測定・追加改善提案</div>
+        <div class="imp-step-desc">公開後のCV率の変化を確認。必要に応じてA/Bテスト案・追加改善ポイントをご提案します。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRACK RECORD -->
+<section class="section bg-ink">
+  <div class="inner">
+    <div class="s-eyebrow s-eyebrow-white">// LP改善実績</div>
+    <h2 class="s-title on-dark">数字で<em>証明する</em>改善実績</h2>
+    <p class="s-lead on-dark">過去のLP改善案件での実績の一部です。現在のLPを拝見した上で、具体的な改善目標をご提案します。</p>
+
+    <div class="track-grid">
+      <div class="track-card">
+        <div class="track-card-before">// 改善案件 #01 — BtoBサービス</div>
+        <div class="track-card-title">ヒーローコピー＋CTA改善でCV率が3倍に</div>
+        <div class="track-card-metrics">
+          <div class="track-metric"><div class="track-metric-label">CV率</div><div class="track-metric-vals"><div class="track-metric-before">0.6%</div><div class="track-metric-arrow">→</div><div class="track-metric-after">1.9%</div></div></div>
+          <div class="track-metric"><div class="track-metric-label">直帰率</div><div class="track-metric-vals"><div class="track-metric-before">78%</div><div class="track-metric-arrow">→</div><div class="track-metric-after">54%</div></div></div>
+          <div class="track-metric"><div class="track-metric-label">改善箇所</div><div class="track-metric-vals"><div class="track-metric-after" style="font-size:11px;">ヒーロー・CTA・導線</div></div></div>
+        </div>
+      </div>
+      <div class="track-card">
+        <div class="track-card-before">// 改善案件 #02 — EC・物販</div>
+        <div class="track-card-title">構成組み替え＋信頼証拠の追加で購入率が改善</div>
+        <div class="track-card-metrics">
+          <div class="track-metric"><div class="track-metric-label">購入率</div><div class="track-metric-vals"><div class="track-metric-before">1.1%</div><div class="track-metric-arrow">→</div><div class="track-metric-after">2.8%</div></div></div>
+          <div class="track-metric"><div class="track-metric-label">平均滞在時間</div><div class="track-metric-vals"><div class="track-metric-before">45秒</div><div class="track-metric-arrow">→</div><div class="track-metric-after">2分12秒</div></div></div>
+          <div class="track-metric"><div class="track-metric-label">改善箇所</div><div class="track-metric-vals"><div class="track-metric-after" style="font-size:11px;">構成・口コミ・フォーム</div></div></div>
+        </div>
+      </div>
+      <div class="track-card">
+        <div class="track-card-before">// 改善案件 #03 — 士業・サービス</div>
+        <div class="track-card-title">フォーム項目削減＋CTA改善で問い合わせが増加</div>
+        <div class="track-card-metrics">
+          <div class="track-metric"><div class="track-metric-label">問い合わせ数</div><div class="track-metric-vals"><div class="track-metric-before">月8件</div><div class="track-metric-arrow">→</div><div class="track-metric-after">月23件</div></div></div>
+          <div class="track-metric"><div class="track-metric-label">フォーム完了率</div><div class="track-metric-vals"><div class="track-metric-before">21%</div><div class="track-metric-arrow">→</div><div class="track-metric-after">58%</div></div></div>
+          <div class="track-metric"><div class="track-metric-label">改善箇所</div><div class="track-metric-vals"><div class="track-metric-after" style="font-size:11px;">フォーム・CTA・信頼設計</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMITMENT -->
+<section class="section">
+  <div class="inner">
+    <div class="s-eyebrow s-eyebrow-green">// 私が約束すること</div>
+    <h2 class="s-title"><em>人の判断</em>で改善する</h2>
+    <p class="s-lead">AIはツールとして活用しますが、ターゲット心理の読み方・構成の優先度・コピーの温度感は人間の判断でしか決まりません。</p>
+
+    <div class="ai-statement">
+      <div class="ai-statement-title">AIの利用について</div>
+      <p>AIをコーディング補助・情報整理・デザインの叩き台として活用します。ただし「このターゲットは何に不安を持っているか」「どの順番で見せると動くか」「このコピーは人の心に刺さるか」は人間の判断でしか決まりません。AIが出した答えを鵜呑みにせず、常に人の視点でチェックして最終成果物に反映します。</p>
+    </div>
+
+    <div class="commit-grid">
+      <div class="commit-card">
+        <div class="commit-card-num">// COMMITMENT_01</div>
+        <h3>「なぜこう変えるか」を必ず説明する</h3>
+        <p>改善案を提出するとき、「なんとなくこうした方が良さそう」ではなく「このターゲットはこういう心理なので、この順番・このコピーにする」という根拠をセットで伝えます。</p>
+      </div>
+      <div class="commit-card">
+        <div class="commit-card-num">// COMMITMENT_02</div>
+        <h3>CV率に直結する箇所から手をつける</h3>
+        <p>「全部直す」より「効果が出る箇所から直す」方が成果が出ます。診断レポートで優先度を明示し、予算内で最もCV率が上がる改善に集中します。</p>
+      </div>
+      <div class="commit-card">
+        <div class="commit-card-num">// COMMITMENT_03</div>
+        <h3>デザインだけでなく構成・コピーまで提案する</h3>
+        <p>「綺麗にする」ことがゴールではありません。現在のコピーを読んで「この言い方では刺さらない」と判断したときは、代替コピーも提案します。</p>
+      </div>
+      <div class="commit-card">
+        <div class="commit-card-num">// COMMITMENT_04</div>
+        <h3>納品後の効果測定まで伴走する</h3>
+        <p>公開して終わりではありません。改善後のCV率・ヒートマップを確認し、追加で手を入れるべき箇所があればご提案します。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSING -->
+<div class="closing">
+  <div class="closing-inner">
+    <div>
+      <h2 class="closing-left-title">まずは現在の<br>LPを<em>見せてください。</em></h2>
+      <p class="closing-left-sub">拝見した上で、具体的な診断レポートと改善提案をご提出します。</p>
+      <div class="closing-list">
+        <div class="closing-item">LP改善・CV率改善の実績あり</div>
+        <div class="closing-item">診断レポート＋構成設計＋デザイン＋実装まで対応</div>
+        <div class="closing-item">ターゲット心理・導線設計を人の判断で行う</div>
+        <div class="closing-item">コミュニケーション・修正対応は丁寧に行います</div>
+        <div class="closing-item">ポートフォリオ：kairos-epsilon.github.io/kairos-portfolio/</div>
+      </div>
+    </div>
+    <div>
+      <div class="closing-box">
+        <div class="closing-budget-label">Proposed Budget</div>
+        <div class="closing-budget"><em>¥50,000</em>〜<small>（税抜）</small></div>
+        <div class="closing-note">// 現在のLPを拝見した上で正式お見積もりを提出</div>
+        <div class="closing-details">
+          <div class="closing-detail"><span class="closing-detail-label">納期</span><span class="closing-detail-val">2〜4週間</span></div>
+          <div class="closing-detail"><span class="closing-detail-label">対応範囲</span><span class="closing-detail-val">診断〜デザイン〜実装</span></div>
+          <div class="closing-detail"><span class="closing-detail-label">ツール</span><span class="closing-detail-val">Figma / HTML / CSS</span></div>
+          <div class="closing-detail"><span class="closing-detail-label">修正</span><span class="closing-detail-val">2回まで含む</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="foot">
+  <div class="foot-brand"><em>Kairos</em> ／ 長濱 愛 — LP改善提案書</div>
+  <div class="foot-copy">© 2026 Kairos. All rights reserved.</div>
+</div>
+
+</body>
+</html>
